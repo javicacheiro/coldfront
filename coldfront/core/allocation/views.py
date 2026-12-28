@@ -397,6 +397,7 @@ class AllocationEULAView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
                 return HttpResponseBadRequest("Invalid request")
             if "accepted_eula" in action:
                 allocation_user_obj.status = AllocationUserStatusChoice.objects.get(name="Active")
+                allocation_user_obj.save()
                 messages.success(self.request, "EULA Accepted!")
                 if EMAIL_ALLOCATION_EULA_CONFIRMATIONS:
                     project_user = allocation_user_obj.allocation.project.projectuser_set.get(
@@ -414,6 +415,7 @@ class AllocationEULAView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
                     allocation_activate_user.send(sender=self.__class__, allocation_user_pk=allocation_user_obj.pk)
             elif action == "declined_eula":
                 allocation_user_obj.status = AllocationUserStatusChoice.objects.get(name="DeclinedEULA")
+                allocation_user_obj.save()
                 messages.warning(
                     self.request,
                     "You did not agree to the EULA and were removed from the allocation. To access this allocation, your PI will have to re-add you.",
@@ -429,7 +431,6 @@ class AllocationEULAView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
                             "email/allocation_eula_declined.txt",
                             cc_managers=EMAIL_ALLOCATION_EULA_CONFIRMATIONS_CC_MANAGERS,
                         )
-            allocation_user_obj.save()
 
         return HttpResponseRedirect(reverse("allocation-review-eula", kwargs={"pk": pk}))
 
