@@ -394,10 +394,9 @@ class ProjectArchivedListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         order_by = self.request.GET.get("order_by", "id")
-        direction = self.request.GET.get("direction", "")
+        direction = self.request.GET.get("direction", "asc")
         if order_by != "name":
-            if direction == "des":
-                direction = "-"
+            direction = "-" if direction == "des" else ""
             order_by = direction + order_by
 
         project_search_form = ProjectSearchForm(self.request.GET)
