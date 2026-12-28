@@ -32,12 +32,14 @@ class PublicationResultForm(forms.Form):
 
 
 class PublicationDeleteForm(forms.Form):
+    pk = forms.IntegerField(widget=forms.HiddenInput(), required=False, disabled=True)
     title = forms.CharField(max_length=255, disabled=True)
     year = forms.CharField(max_length=30, disabled=True)
     selected = forms.BooleanField(initial=False, required=False)
 
 
 class PublicationExportForm(forms.Form):
+    pk = forms.IntegerField(widget=forms.HiddenInput(), required=False, disabled=True)
     title = forms.CharField(max_length=255, disabled=True)
     year = forms.CharField(max_length=30, disabled=True)
     unique_id = forms.CharField(max_length=255, disabled=True)

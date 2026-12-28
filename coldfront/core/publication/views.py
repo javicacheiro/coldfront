@@ -367,8 +367,8 @@ class PublicationDeletePublicationsView(LoginRequiredMixin, UserPassesTestMixin,
 
     def get_publications_to_delete(self, project_obj):
         publications_do_delete = [
-            {"title": publication.title, "year": publication.year}
-            for publication in project_obj.publication_set.all().order_by("-year")
+            {"pk": publication.pk, "title": publication.title, "year": publication.year}
+            for publication in project_obj.publication_set.all().order_by("-year", "pk")
         ]
 
         return publications_do_delete
@@ -401,11 +401,7 @@ class PublicationDeletePublicationsView(LoginRequiredMixin, UserPassesTestMixin,
             for form in formset:
                 publication_form_data = form.cleaned_data
                 if publication_form_data["selected"]:
-                    publication_obj = Publication.objects.get(
-                        project=project_obj,
-                        title=publication_form_data.get("title"),
-                        year=publication_form_data.get("year"),
-                    )
+                    publication_obj = Publication.objects.get(project=project_obj, pk=publication_form_data.get("pk"))
                     publication_obj.delete()
                     publications_deleted_count += 1
 
@@ -443,11 +439,12 @@ class PublicationExportPublicationsView(LoginRequiredMixin, UserPassesTestMixin,
     def get_publications_to_export(self, project_obj):
         publications_do_delete = [
             {
+                "pk": publication.pk,
                 "title": publication.title,
                 "year": publication.year,
                 "unique_id": publication.unique_id,
             }
-            for publication in project_obj.publication_set.all().order_by("-year")
+            for publication in project_obj.publication_set.all().order_by("-year", "pk")
         ]
 
         return publications_do_delete
@@ -479,12 +476,7 @@ class PublicationExportPublicationsView(LoginRequiredMixin, UserPassesTestMixin,
             for form in formset:
                 publication_form_data = form.cleaned_data
                 if publication_form_data["selected"]:
-                    publication_obj = Publication.objects.get(
-                        project=project_obj,
-                        title=publication_form_data.get("title"),
-                        year=publication_form_data.get("year"),
-                        unique_id=publication_form_data.get("unique_id"),
-                    )
+                    publication_obj = Publication.objects.get(project=project_obj, pk=publication_form_data.get("pk"))
                     print("id is" + publication_obj.display_uid())
                     publication_obj.display_uid()
                     status, bib_str = crossref.get_bib(publication_obj.display_uid())

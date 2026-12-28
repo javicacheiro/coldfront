@@ -149,8 +149,8 @@ class GrantDeleteGrantsView(LoginRequiredMixin, UserPassesTestMixin, TemplateVie
 
     def get_grants_to_delete(self, project_obj):
         grants_to_delete = [
-            {"title": grant.title, "grant_number": grant.grant_number, "grant_end": grant.grant_end}
-            for grant in project_obj.grant_set.all()
+            {"pk": grant.pk, "title": grant.title, "grant_number": grant.grant_number, "grant_end": grant.grant_end}
+            for grant in project_obj.grant_set.all().order_by("pk")
         ]
 
         return grants_to_delete
@@ -183,11 +183,7 @@ class GrantDeleteGrantsView(LoginRequiredMixin, UserPassesTestMixin, TemplateVie
             for form in formset:
                 grant_form_data = form.cleaned_data
                 if grant_form_data["selected"]:
-                    grant_obj = Grant.objects.get(
-                        project=project_obj,
-                        title=grant_form_data.get("title"),
-                        grant_number=grant_form_data.get("grant_number"),
-                    )
+                    grant_obj = Grant.objects.get(project=project_obj, pk=grant_form_data.get("pk"))
                     grant_obj.delete()
                     grants_deleted_count += 1
 

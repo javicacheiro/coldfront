@@ -264,3 +264,26 @@ class TestDataRetrieval(TestCase):
                 with mocks.patch():
                     retrieved_data = self.run_target_method(unique_id)
                 self.assertEqual(expected_data, retrieved_data)
+
+
+class TestPublicationDeleteView(TestCase):
+    def test_delete_one_of_two_publications_with_same_title_and_year(self):
+        project = ProjectFactory()
+        source = PublicationSourceFactory()
+        fields = {"project": project, "title": "Same title", "author": "a", "year": 2020, "journal": "j"}
+        kept = Publication.objects.create(unique_id="one", source=source, **fields)
+        deleted = Publication.objects.create(unique_id="two", source=source, **fields)
+
+        self.client.force_login(project.pi, backend="django.contrib.auth.backends.ModelBackend")
+        response = self.client.post(
+            f"/publication/project/{project.pk}/delete-publications/",
+            data={
+                "publicationform-TOTAL_FORMS": "2",
+                "publicationform-INITIAL_FORMS": "2",
+                "publicationform-1-selected": "on",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Publication.objects.filter(pk=kept.pk).exists())
+        self.assertFalse(Publication.objects.filter(pk=deleted.pk).exists())
