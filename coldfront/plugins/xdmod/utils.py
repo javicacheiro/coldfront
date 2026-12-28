@@ -81,11 +81,11 @@ def xdmod_fetch_total_cpu_hours(start, end, account, resources=None, statistics=
 
     try:
         root = ET.fromstring(r.text)
-    except ET.ParserError as e:
+    except ET.ParseError as e:
         raise XdmodError("Invalid XML data returned from XDMoD API: {}".format(e))
 
     rows = root.find("rows")
-    if len(rows) != 1:
+    if rows is None or len(rows) != 1:
         raise XdmodNotFoundError("Rows not found for {} - {}".format(account, resources))
 
     cells = rows.find("row").findall("cell")
@@ -121,11 +121,11 @@ def xdmod_fetch_total_storage(start, end, account, resources=None, statistics="p
 
     try:
         root = ET.fromstring(r.text)
-    except ET.ParserError as e:
+    except ET.ParseError as e:
         raise XdmodError("Invalid XML data returned from XDMoD API: {}".format(e))
 
     rows = root.find("rows")
-    if len(rows) != 1:
+    if rows is None or len(rows) != 1:
         raise XdmodNotFoundError("Rows not found for {} - {}".format(account, resources))
 
     cells = rows.find("row").findall("cell")
@@ -166,11 +166,11 @@ def xdmod_fetch_cloud_core_time(start, end, project, resources=None):
 
     try:
         root = ET.fromstring(r.text)
-    except ET.ParserError as e:
+    except ET.ParseError as e:
         raise XdmodError("Invalid XML data returned from XDMoD API: {}".format(e))
 
     rows = root.find("rows")
-    if len(rows) != 1:
+    if rows is None or len(rows) != 1:
         raise XdmodNotFoundError("Rows not found for {} - {}".format(project, resources))
 
     cells = rows.find("row").findall("cell")
