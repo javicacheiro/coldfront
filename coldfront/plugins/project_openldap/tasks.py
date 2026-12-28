@@ -51,8 +51,8 @@ def add_project(project_obj):
         )
         return None
     if project_obj.project_code in [None, ""]:
-        logger.WARNING("None or empty project_code value encountered, please run the project code management command")
-        logger.WARNING(
+        logger.warning("None or empty project_code value encountered, please run the project code management command")
+        logger.warning(
             "Additional message - this issue was encountered with project pk %s",
             {project_obj.pk},
         )
