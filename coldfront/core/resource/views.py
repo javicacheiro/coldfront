@@ -244,7 +244,7 @@ class ResourceListView(LoginRequiredMixin, ListView):
                 )
             if data.get("serviceStart"):
                 resources = resources.filter(
-                    Q(resourceattribute__resource_attribute_type_name="ServiceStart")
+                    Q(resourceattribute__resource_attribute_type__name="ServiceStart")
                     & Q(resourceattribute__value=data.get("serviceStart").strftime("%m/%d/%Y"))
                 )
             if data.get("serviceEnd"):
@@ -268,7 +268,7 @@ class ResourceListView(LoginRequiredMixin, ListView):
                 if direction == "asc":
                     resources = resources.order_by(Lower("name"))
                 elif direction == "des":
-                    resources = resources.order_by(Lower("name").reverse())
+                    resources = resources.order_by(Lower("name")).reverse()
                 else:
                     resources = resources.order_by(order_by)
             else:
