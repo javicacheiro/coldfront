@@ -4,9 +4,10 @@
 
 from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch
+from django.http import Http404
 from django.shortcuts import render
 
-from coldfront.core.allocation.models import Allocation, AllocationAttribute
+from coldfront.core.allocation.models import Allocation, AllocationAttribute, AllocationPermission
 from coldfront.core.utils.common import import_from_settings
 
 SLURM_SUBMISSION_INFO = import_from_settings("SLURM_SUBMISSION_INFO", ["account"])
@@ -53,8 +54,11 @@ def get_full_slurm_help(request):
 
 @login_required
 def get_slurm_help(request):
+    allocation_pk = request.POST.get("allocation_pk", "")
+    if not allocation_pk.isdigit():
+        raise Http404("Allocation not found.")
     allocation_obj = (
-        Allocation.objects.filter(pk=request.POST.get("allocation_pk"))
+        Allocation.objects.filter(pk=allocation_pk)
         .prefetch_related(
             Prefetch(
                 lookup="allocationattribute_set",
@@ -69,6 +73,13 @@ def get_slurm_help(request):
         )
         .first()
     )
+    if allocation_obj is None:
+        raise Http404("Allocation not found.")
+    if not (
+        request.user.has_perm("allocation.can_view_all_allocations")
+        or allocation_obj.has_perm(request.user, AllocationPermission.USER)
+    ):
+        raise Http404("Allocation not found.")
     slurm_info = get_slurm_info_from_allocation(allocation_obj)
     return render(request, "slurm/slurm_help.html", {"slurm_info": slurm_info})
 
