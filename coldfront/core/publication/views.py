@@ -95,7 +95,7 @@ class PublicationSearchResultView(LoginRequiredMixin, UserPassesTestMixin, Templ
             "New",
         ]:
             messages.error(request, "You cannot add publications to an archived project.")
-            return HttpResponseRedirect(reverse("project-detail", kwargs={"project_pk": project_obj.pk}))
+            return HttpResponseRedirect(reverse("project-detail", kwargs={"pk": project_obj.pk}))
         else:
             return super().dispatch(request, *args, **kwargs)
 
