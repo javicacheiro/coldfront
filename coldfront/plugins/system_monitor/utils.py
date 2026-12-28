@@ -58,6 +58,7 @@ class SystemMonitor:
 
         pattern = re.compile(r"Last updated: (?P<time>[A-Za-z\t :\d.]+)")
 
+        last_updated = None
         for elm in soup.find_all("div", text=pattern):
             last_updated = pattern.search(elm.text).groups()[0]
 
@@ -65,7 +66,7 @@ class SystemMonitor:
         tables_dict = {}
         table_names = ["utilization", "jobs", "core_usage", "node_usage"]
 
-        for table_idx, table in enumerate(tables):
+        for table_idx, table in enumerate(tables[: len(table_names)]):
             rows = table.find_all("tr")
             table_content = []
             for idx, tr in enumerate(rows, 1):
