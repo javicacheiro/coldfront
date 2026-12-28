@@ -264,3 +264,42 @@ class TestDataRetrieval(TestCase):
                 with mocks.patch():
                     retrieved_data = self.run_target_method(unique_id)
                 self.assertEqual(expected_data, retrieved_data)
+
+
+class TestPublicationAddView(TestCase):
+    def setUp(self):
+        self.project = ProjectFactory()
+        self.source = PublicationSourceFactory()
+        self.client.force_login(self.project.pi, backend="django.contrib.auth.backends.ModelBackend")
+        self.add_url = f"/publication/add-publication/{self.project.pk}/"
+        self.post_data = {
+            "pubform-TOTAL_FORMS": "1",
+            "pubform-INITIAL_FORMS": "1",
+            "pubform-0-selected": "on",
+        }
+
+    def test_add_without_search_redirects_to_search(self):
+        forged = [{"title": "t", "author": "a", "year": "2020", "journal": "j", "unique_id": "x", "source_pk": 1}]
+        response = self.client.post(self.add_url, data={**self.post_data, "pubs": str(forged)})
+        self.assertRedirects(response, f"/publication/publication-search/{self.project.pk}/")
+        self.assertEqual(Publication.objects.count(), 0)
+
+    def test_add_uses_search_results_from_session(self):
+        found = {
+            "title": "Real title",
+            "author": "a",
+            "year": "2020",
+            "journal": "j",
+            "unique_id": "10.1/real",
+            "source_pk": self.source.pk,
+        }
+        with patch.object(PublicationSearchResultView, "_search_id", return_value=found):
+            response = self.client.post(
+                f"/publication/publication-search-result/{self.project.pk}/", data={"search_id": "10.1/real"}
+            )
+        self.assertEqual(response.status_code, 200)
+
+        forged = [dict(found, title="Forged title", unique_id="forged")]
+        response = self.client.post(self.add_url, data={**self.post_data, "pubs": str(forged)})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(list(Publication.objects.values_list("title", "unique_id")), [("Real title", "10.1/real")])

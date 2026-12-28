@@ -2,7 +2,6 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import ast
 import io
 import re
 import uuid
@@ -32,6 +31,7 @@ from coldfront.core.publication.forms import (
 from coldfront.core.publication.models import Publication, PublicationSource
 
 MANUAL_SOURCE = "manual"
+PUBLICATION_SEARCH_RESULTS_SESSION_KEY = "publication_search_results_{}"
 
 
 class PublicationSearchView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
@@ -181,7 +181,7 @@ class PublicationSearchResultView(LoginRequiredMixin, UserPassesTestMixin, Templ
         return pub_dict
 
     def post(self, request, *args, **kwargs):
-        search_ids = list(set(request.POST.get("search_id").split()))
+        search_ids = list(set(request.POST.get("search_id", "").split()))
         project_pk = self.kwargs.get("project_pk")
 
         project_obj = get_object_or_404(Project, pk=project_pk)
@@ -191,6 +191,10 @@ class PublicationSearchResultView(LoginRequiredMixin, UserPassesTestMixin, Templ
             if pub_dict:
                 pubs.append(pub_dict)
 
+        # Keep the results server-side: PublicationAddView reads them back from the
+        # session instead of trusting data sent by the client.
+        request.session[PUBLICATION_SEARCH_RESULTS_SESSION_KEY.format(project_obj.pk)] = pubs
+
         formset = formset_factory(PublicationResultForm, max_num=len(pubs))
         formset = formset(initial=pubs, prefix="pubform")
 
@@ -198,7 +202,6 @@ class PublicationSearchResultView(LoginRequiredMixin, UserPassesTestMixin, Templ
         context["project_pk"] = project_obj.pk
         context["formset"] = formset
         context["search_ids"] = search_ids
-        context["pubs"] = pubs
 
         return render(request, self.template_name, context)
 
@@ -231,10 +234,14 @@ class PublicationAddView(LoginRequiredMixin, UserPassesTestMixin, View):
             return super().dispatch(request, *args, **kwargs)
 
     def post(self, request, *args, **kwargs):
-        pubs = ast.literal_eval(request.POST.get("pubs"))
         project_pk = self.kwargs.get("project_pk")
 
         project_obj = get_object_or_404(Project, pk=project_pk)
+        pubs = request.session.pop(PUBLICATION_SEARCH_RESULTS_SESSION_KEY.format(project_obj.pk), None)
+        if not pubs:
+            messages.error(request, "Your publication search has expired. Please search again.")
+            return HttpResponseRedirect(reverse("publication-search", kwargs={"project_pk": project_pk}))
+
         formset = formset_factory(PublicationResultForm, max_num=len(pubs))
         formset = formset(request.POST, initial=pubs, prefix="pubform")
 
