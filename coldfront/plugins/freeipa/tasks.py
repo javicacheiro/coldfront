@@ -66,8 +66,9 @@ def remove_user_group(allocation_user_pk):
     if allocation_user.allocation.status.name not in [
         "Active",
         "Pending",
+        "Renewal Requested",
     ]:
-        logger.warning("Allocation is not active or pending. Will not remove groups.")
+        logger.warning("Allocation is not active, pending or renewal requested. Will not remove groups.")
         return
 
     if allocation_user.status.name != "Removed":
