@@ -294,7 +294,7 @@ class ResourceListView(LoginRequiredMixin, ListView):
                         filter_parameters += "{}={}&".format(key, value)
             context["resource_search_form"] = resource_search_form
         else:
-            filter_parameters = None
+            filter_parameters = ""
             context["resource_search_form"] = ResourceSearchForm()
 
         order_by = self.request.GET.get("order_by")

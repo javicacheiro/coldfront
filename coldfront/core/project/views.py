@@ -350,7 +350,7 @@ class ProjectListView(LoginRequiredMixin, ListView):
                         filter_parameters += "{}={}&".format(key, value)
             context["project_search_form"] = project_search_form
         else:
-            filter_parameters = None
+            filter_parameters = ""
             context["project_search_form"] = ProjectSearchForm()
 
         order_by = self.request.GET.get("order_by")
@@ -492,7 +492,7 @@ class ProjectArchivedListView(LoginRequiredMixin, ListView):
                         filter_parameters += "{}={}&".format(key, value)
             context["project_search_form"] = project_search_form
         else:
-            filter_parameters = None
+            filter_parameters = ""
             context["project_search_form"] = ProjectSearchForm()
 
         order_by = self.request.GET.get("order_by")

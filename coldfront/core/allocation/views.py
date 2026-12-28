@@ -445,7 +445,7 @@ class AllocationListView(LoginRequiredMixin, ListView):
         if order_by:
             direction = self.request.GET.get("direction")
             dir_dict = {"asc": "", "des": "-"}
-            order_by = dir_dict[direction] + order_by
+            order_by = dir_dict.get(direction, "") + order_by
         else:
             order_by = "id"
 
@@ -567,7 +567,7 @@ class AllocationListView(LoginRequiredMixin, ListView):
                         filter_parameters += f"{key}={value}&"
             context["allocation_search_form"] = allocation_search_form
         else:
-            filter_parameters = None
+            filter_parameters = ""
             context["allocation_search_form"] = AllocationSearchForm()
 
         order_by = self.request.GET.get("order_by")
