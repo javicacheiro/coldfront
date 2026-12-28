@@ -67,6 +67,12 @@ def _run_slurm_cmd(cmd, noop=True):
 
 
 def slurm_remove_assoc(user, cluster, account, noop=False):
+    if noop:
+        # No command is run in noop mode, so there is no output to inspect for
+        # the default account: just log the removal.
+        _remove_assoc(user=user, cluster=cluster, account=account, noop=noop)
+        return
+
     # check default account
     cmd = SLURM_CMD_CHECK_DEFAULT_ACCOUNT.format(shlex.quote(user), shlex.quote(cluster))
     output = _run_slurm_cmd(cmd, noop=noop)
