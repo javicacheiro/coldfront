@@ -120,7 +120,7 @@ class Allocation(TimeStampedModel):
             if self.end_date > datetime.datetime.now().date():
                 raise ValidationError("End date cannot be greater than today.")
 
-            if self.start_date > self.end_date:
+            if self.start_date and self.start_date > self.end_date:
                 raise ValidationError("End date cannot be greater than start date.")
 
         elif self.status.name == "Active":
