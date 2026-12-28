@@ -165,7 +165,8 @@ class SlurmCluster(SlurmBase):
             for account in cluster.accounts.values():
                 child_accounts.update(account.accounts.keys())
             for account_name in child_accounts:
-                del cluster.accounts[account_name]
+                # child accounts of the cluster resource were already removed above
+                cluster.accounts.pop(account_name, None)
 
         return cluster
 
