@@ -437,6 +437,15 @@ class AllocationCreateViewTest(AllocationViewBaseTest):
         self.assertEqual(len(new_allocation.resources.all()), 1)
         self.assertEqual(len(new_allocation.allocationuser_set.all()), 1)
 
+    def test_allocationcreateview_post_ignores_posted_project(self):
+        """The allocation is created in the project in the URL, never one sent in the POST data"""
+        other_project = ProjectFactory(status=self.project.status)
+        self.post_data["project"] = other_project.pk
+        response = self.client.post(self.url, data=self.post_data, follow=True)
+        utils.assert_response_success(self, response)
+        self.assertEqual(other_project.allocation_set.count(), 0)
+        self.assertEqual(self.project.allocation_set.count(), 2)
+
     def test_allocationcreateview_post_zeroquantity(self):
         """Test POST to the AllocationCreateView"""
         self.post_data["quantity"] = "0"

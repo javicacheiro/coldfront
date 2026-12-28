@@ -1413,12 +1413,6 @@ class ProjectAttributeCreateView(LoginRequiredMixin, UserPassesTestMixin, Create
         initial["user"] = self.request.user
         return initial
 
-    def get_form(self, form_class=None):
-        """Return an instance of the form to be used in this view."""
-        form = super().get_form(form_class)
-        form.fields["project"].widget = forms.HiddenInput()
-        return form
-
     def get_context_data(self, *args, **kwargs):
         pk = self.kwargs.get("pk")
         context = super().get_context_data(*args, **kwargs)

@@ -180,18 +180,24 @@ class ProjectAttributeCreateTest(ProjectViewTestBase):
         self.assertRedirects(response, redirect_url, status_code=302, target_status_code=200)
 
     def test_project_attribute_create_post_required_values(self):
-        """ProjectAttributeCreate correctly flags missing project or value"""
+        """ProjectAttributeCreate correctly flags missing value"""
         self.client.force_login(self.admin_user, backend=self.backend)
-        # missing project
-        response = self.client.post(
-            self.url, data={"proj_attr_type": self.projectattributetype.pk, "value": "test_value"}
-        )
-        self.assertIn(b"Adding project attribute to", response.content)
-        # missing value
         response = self.client.post(
             self.url, data={"proj_attr_type": self.projectattributetype.pk, "project": self.project.pk}
         )
         self.assertIn(b"Adding project attribute to", response.content)
+
+    def test_project_attribute_create_post_ignores_posted_project(self):
+        """ProjectAttributeCreate uses the project in the URL, never one sent in the POST data"""
+        other_project = ProjectFactory(status=self.project.status)
+        self.client.force_login(self.admin_user, backend=self.backend)
+        response = self.client.post(
+            self.url,
+            data={"proj_attr_type": self.projectattributetype.pk, "value": "test_value", "project": other_project.pk},
+        )
+        self.assertRedirects(response, f"/project/{self.project.pk}/", status_code=302, target_status_code=200)
+        self.assertEqual(other_project.projectattribute_set.count(), 0)
+        self.assertEqual(self.project.projectattribute_set.filter(value="test_value").count(), 1)
 
     def test_project_attribute_create_value_type_match(self):
         """ProjectAttributeCreate correctly flags value-type mismatch"""

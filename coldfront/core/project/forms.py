@@ -120,7 +120,7 @@ class ProjectReviewEmailForm(forms.Form):
 
 class ProjectAttributeAddForm(forms.ModelForm):
     class Meta:
-        fields = "__all__"
+        fields = ["proj_attr_type", "value"]
         model = ProjectAttribute
         labels = {
             "proj_attr_type": "Project Attribute Type",
@@ -129,6 +129,8 @@ class ProjectAttributeAddForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(ProjectAttributeAddForm, self).__init__(*args, **kwargs)
         user = kwargs.get("initial").get("user")
+        # The project is never taken from the request: it is the one the view authorized.
+        self.instance.project = kwargs.get("initial").get("project")
         queryset = self.fields["proj_attr_type"].queryset.select_related("attribute_type").order_by(Lower("name"))
         self.fields["proj_attr_type"].queryset = queryset if user.is_superuser else queryset.filter(is_private=False)
 

@@ -39,18 +39,11 @@ class AllocationForm(forms.ModelForm):
             "justification",
             "quantity",
             "users",
-            "project",
-            "is_changeable",
             "allocation_account",
         ]
         help_texts = {
             "justification": "<br/>Justification for requesting this allocation.",
             "users": "<br/>Select users in your project to add to this allocation.",
-        }
-        widgets = {
-            "status": forms.HiddenInput(),
-            "project": forms.HiddenInput(),
-            "is_changeable": forms.HiddenInput(),
         }
 
     resource = forms.ModelChoiceField(queryset=None, empty_label=None)
@@ -62,13 +55,17 @@ class AllocationForm(forms.ModelForm):
         # Set default initial values
         initial = {
             "quantity": 1,
-            "is_changeable": ALLOCATION_ENABLE_CHANGE_REQUESTS_BY_DEFAULT,
-            "project": project_obj,
         }
         if kwargs["initial"] is not None:
             initial.update(kwargs["initial"])
         kwargs["initial"] = initial
         super().__init__(*args, **kwargs)
+
+        # The project and is_changeable are never taken from the request:
+        # they are set here from the project the view authorized.
+        self.project_obj = project_obj
+        self.instance.project = project_obj
+        self.instance.is_changeable = ALLOCATION_ENABLE_CHANGE_REQUESTS_BY_DEFAULT
 
         self.fields["resource"].queryset = get_user_resources(request_user).order_by(Lower("name"))
         self.fields["users"].queryset = (
@@ -90,7 +87,7 @@ class AllocationForm(forms.ModelForm):
 
     def clean(self):
         form_data = super().clean()
-        project_obj = form_data.get("project")
+        project_obj = self.project_obj
         resource_obj = form_data.get("resource")
         allocation_account = form_data.get("allocation_account", None)
 
