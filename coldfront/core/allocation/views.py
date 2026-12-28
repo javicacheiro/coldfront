@@ -1218,12 +1218,10 @@ class AllocationRenewView(LoginRequiredMixin, UserPassesTestMixin, TemplateView)
         formset = formset_factory(AllocationReviewUserForm, max_num=len(users_in_allocation))
         formset = formset(request.POST, initial=users_in_allocation, prefix="userform")
 
-        allocation_renewal_requested_status_choice = AllocationStatusChoice.objects.get(name="Renewal Requested")
-
-        allocation_obj.status = allocation_renewal_requested_status_choice
-        allocation_obj.save()
-
         if not users_in_allocation or formset.is_valid():
+            allocation_obj.status = AllocationStatusChoice.objects.get(name="Renewal Requested")
+            allocation_obj.save()
+
             if users_in_allocation:
                 for form in formset:
                     user_form_data = form.cleaned_data
