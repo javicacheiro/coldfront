@@ -78,6 +78,7 @@ class AllocationViewSet(viewsets.ReadOnlyModelViewSet):
                     (
                         Q(project__projectuser__role__name__contains="Manager")
                         & Q(project__projectuser__user=self.request.user)
+                        & Q(project__projectuser__status__name="Active")
                     )
                     | Q(project__pi=self.request.user)
                     | (Q(allocationuser__status__name="Active") & Q(allocationuser__user=self.request.user))
@@ -259,6 +260,7 @@ class AllocationChangeRequestViewSet(viewsets.ReadOnlyModelViewSet):
                     (
                         Q(allocation__project__projectuser__role__name__contains="Manager")
                         & Q(allocation__project__projectuser__user=self.request.user)
+                        & Q(allocation__project__projectuser__status__name="Active")
                     )
                     | Q(allocation__project__pi=self.request.user)
                 )
@@ -312,8 +314,7 @@ class ProjectViewSet(viewsets.ReadOnlyModelViewSet):
                 projects.filter(
                     Q(status__name__in=["New", "Active"])
                     & (
-                        (Q(projectuser__role__name__contains="Manager") & Q(projectuser__user=self.request.user))
-                        | (Q(projectuser__user=self.request.user) & Q(projectuser__status__name="Active"))
+                        (Q(projectuser__user=self.request.user) & Q(projectuser__status__name="Active"))
                         | Q(pi=self.request.user)
                     )
                 )
